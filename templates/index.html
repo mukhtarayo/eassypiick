@@ -1,0 +1,131 @@
+\
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Easepick – Football Predictor</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark shadow-sm">
+    <div class="container">
+      <span class="navbar-brand d-flex align-items-center gap-2">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6e/Football_%28soccer_ball%29.svg" width="28" height="28" alt="ball"/>
+        <strong>Easepick</strong>
+      </span>
+      <div class="d-flex align-items-center gap-3 text-white">
+        <img src="https://upload.wikimedia.org/wikipedia/en/d/df/Bundesliga_logo_%282017%29.svg" height="24" alt="bundesliga"/>
+        <small class="opacity-75">API-Football powered</small>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="card glassy p-3 mb-3">
+      <h5 class="mb-3">Fetch matches</h5>
+      <form id="fetchForm" class="row g-2">
+        <div class="col-12 col-md-3">
+          <label class="form-label">Date (YYYY-MM-DD)</label>
+          <input type="text" class="form-control" name="date" placeholder="2025-09-27" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">League ID</label>
+          <input type="number" class="form-control" name="league" placeholder="78 (Bundesliga)" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Season (year)</label>
+          <input type="number" class="form-control" name="season" placeholder="2025" required>
+        </div>
+        <div class="col-12 col-md-3 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100" id="btnFetch">Get Matches</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="form-check"><input class="form-check-input market-toggle" type="checkbox" value="1X2" id="m1" checked><label class="form-check-label" for="m1">1X2</label></div>
+        <div class="form-check"><input class="form-check-input market-toggle" type="checkbox" value="BTTS" id="m2" checked><label class="form-check-label" for="m2">BTTS</label></div>
+        <div class="form-check"><input class="form-check-input market-toggle" type="checkbox" value="OU25" id="m3" checked><label class="form-check-label" for="m3">O/U 2.5</label></div>
+        <div class="form-check"><input class="form-check-input market-toggle" type="checkbox" value="DC" id="m4" checked><label class="form-check-label" for="m4">Double Chance</label></div>
+        <div class="form-check"><input class="form-check-input market-toggle" type="checkbox" value="DNB" id="m5" checked><label class="form-check-label" for="m5">Draw No Bet</label></div>
+        <div class="form-check"><input class="form-check-input market-toggle" type="checkbox" value="CS" id="m6" checked><label class="form-check-label" for="m6">Correct Score (top)</label></div>
+        <button id="btnAnalyze" class="btn btn-success ms-auto">Analyze All</button>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <h6 class="mb-2">Matches & Odds</h6>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle" id="tblMatches">
+          <thead>
+            <tr>
+              <th>League</th><th>UTC</th><th>Home</th><th>Away</th>
+              <th class="mcol m-1X2">1X2</th>
+              <th class="mcol m-BTTS">BTTS</th>
+              <th class="mcol m-OU25">O/U 2.5</th>
+              <th class="mcol m-DC">Double Chance</th>
+              <th class="mcol m-DNB">DNB</th>
+              <th class="mcol m-CS">Correct Score</th>
+              <th>Analyze</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMatches"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <h6 class="mb-2">Analysis – Mode C (Winner % vs Value %)</h6>
+      <div class="table-responsive">
+        <table class="table table-sm" id="tblModeC">
+          <thead>
+            <tr>
+              <th>Leagues</th><th>UTC</th>
+              <th>Market pick</th><th>Factor pick</th>
+              <th>Reason</th><th>Team Favour side</th>
+              <th>Factor conf. %</th><th>Flag threshold</th>
+              <th>Edge margin %</th><th>Winner% (H/D/A)</th><th>Value% (H/D/A)</th><th>Case</th><th>Final Pick</th><th>Checklist tags</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyModeC"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <h6 class="mb-2">Per-Market Analysis</h6>
+      <div class="table-responsive">
+        <table class="table table-sm" id="tblPerMarket">
+          <thead>
+            <tr>
+              <th>League</th><th>UTC</th><th>Fixture</th>
+              <th>DC Market % (1X/12/X2)</th>
+              <th>DC Factor %</th>
+              <th>DC Edge %</th>
+              <th>DC Pick</th>
+              <th>DNB Market % (H/A)</th>
+              <th>DNB Factor %</th>
+              <th>DNB Edge %</th>
+              <th>DNB Pick</th>
+              <th>BTTS Market Yes %</th>
+              <th>BTTS Factor Yes %</th>
+              <th>BTTS Edge %</th>
+              <th>O2.5 Market %</th>
+              <th>O2.5 Factor %</th>
+              <th>O2.5 Edge %</th>
+              <th>Correct Score (top)</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPerMarket"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+body { background: radial-gradient(1200px 600px at 20% -10%, #0b1b2a, #060b12 60%); color: #e8f1f8; }
+.navbar { backdrop-filter: blur(6px); }
+.card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; }
+.glassy { backdrop-filter: blur(10px); }
+.table { color: #dbe8f5; }
+.table thead th { color:#9cc3ff; border-bottom-color: rgba(255,255,255,0.08); }
+.table tbody tr { border-color: rgba(255,255,255,0.06); }
+.btn-primary { background: #1463f3; border: none; }
+.btn-success { background: #1db954; border:none; }
+.form-label { color:#b8d4ff; }
+.mcol.d-none { display:none; }
