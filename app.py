@@ -1,4 +1,3 @@
-\
 from flask import Flask, render_template, request, jsonify
 import os, requests
 from dotenv import load_dotenv
@@ -9,7 +8,8 @@ API_KEY = os.getenv("API_FOOTBALL_KEY")
 HEADERS = {"x-apisports-key": API_KEY} if API_KEY else {}
 BASE_URL = "https://v3.football.api-sports.io"
 
-app = Flask(__name__)
+# Explicitly set folders so static/js and templates resolve correctly
+app = Flask(__name__, static_folder='static', template_folder='templates')
 
 @app.route("/")
 def index():
@@ -23,8 +23,9 @@ def get_matches():
     if not (date and league and season):
         return jsonify({"error": "Missing date, league, or season"}), 400
     if not API_KEY:
-        return jsonify({"error": "API_FOOTBALL_KEY not set"}), 500
+        return jsonify({"error": "API_FOOTBALL_KEY not set in env"}), 500
 
+    # Fixtures
     fx_params = {"date": date, "league": league, "season": season}
     fx_resp = requests.get(f"{BASE_URL}/fixtures", headers=HEADERS, params=fx_params)
     fx_json = fx_resp.json()
@@ -41,6 +42,7 @@ def get_matches():
             "away": f["teams"]["away"]["name"],
         }
 
+    # Odds
     odds_params = {"date": date, "league": league, "season": season}
     odds_resp = requests.get(f"{BASE_URL}/odds", headers=HEADERS, params=odds_params)
     odds_json = odds_resp.json()
@@ -54,7 +56,7 @@ def get_matches():
         best = {"1X2": None, "BTTS": None, "OU25": None, "DC": None, "DNB": None, "CS": None}
         for bm in markets:
             for m in bm.get("bets", []):
-                name = m.get("name", "").lower()
+                name = (m.get("name") or "").lower()
                 values = m.get("values", [])
                 if name in ("match winner", "1x2"):
                     best["1X2"] = pick_best(values, ["Home", "Draw", "Away"]) or best["1X2"]
@@ -64,11 +66,11 @@ def get_matches():
                     ou25 = [v for v in values if v.get("value") in ("Over 2.5", "Under 2.5")]
                     if ou25:
                         best["OU25"] = pick_best(ou25, ["Over 2.5", "Under 2.5"]) or best["OU25"]
-                elif name in ("double chance",):
+                elif name == "double chance":
                     best["DC"] = pick_best(values, ["1X", "12", "X2"]) or best["DC"]
                 elif name in ("draw no bet", "dnb"):
                     best["DNB"] = pick_best(values, ["Home", "Away"]) or best["DNB"]
-                elif name in ("correct score",):
+                elif name == "correct score":
                     cs_keep = {"1-0", "2-0", "2-1", "1-1", "0-0", "0-1", "1-2", "2-2"}
                     best_cs = [v for v in values if v.get("value") in cs_keep]
                     if best_cs:
@@ -101,5 +103,5 @@ def analyze():
 
 if __name__ == "__main__":
     if not API_KEY:
-        print("WARNING: API_FOOTBALL_KEY is not set. Set env var or .env file.")
+        print("WARNING: API_FOOTBALL_KEY is not set. Set it in .env")
     app.run(debug=True)
